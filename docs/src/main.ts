@@ -21,6 +21,7 @@ import {
     todayKey,
     type Result,
 } from './game';
+import { shareText } from './share';
 import { setupAutocomplete } from './autocomplete';
 
 type Mode = 'daily' | 'practice';
@@ -152,7 +153,32 @@ function renderBanner(g: Game, goal: Item) {
     if (won && mode === 'daily') text.textContent += ' Come back tomorrow for a new one.';
     banner.className = `banner ${won ? 'won' : 'lost'}`;
     banner.replaceChildren(img, text);
+    if (won && mode === 'daily') banner.append(shareButton(g, goal));
     banner.hidden = false;
+}
+
+function shareButton(g: Game, goal: Item): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'share';
+    button.textContent = 'Share results';
+    const url = gameUrl();
+    url.searchParams.delete('debug');
+    const text = shareText(g, goal, guesses, dateKey, url.toString());
+    button.addEventListener('click', () => copyToClipboard(button, text));
+    return button;
+}
+
+/** Copy text and report the outcome on the button for a moment. */
+async function copyToClipboard(button: HTMLButtonElement, text: string) {
+    const label = button.dataset.label ?? (button.dataset.label = button.textContent ?? '');
+    try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copied!';
+    } catch {
+        button.textContent = 'Copy failed';
+    }
+    setTimeout(() => (button.textContent = label), 1500);
 }
 
 function renderHint(g: Game, goal: Item) {
@@ -302,15 +328,7 @@ seedBar.addEventListener('submit', (e) => {
     seedInput.value = '';
     if (entered) startGame('practice', entered);
 });
-copyLinkBtn.addEventListener('click', async () => {
-    try {
-        await navigator.clipboard.writeText(gameUrl().toString());
-        copyLinkBtn.textContent = 'Copied!';
-    } catch {
-        copyLinkBtn.textContent = 'Copy failed';
-    }
-    setTimeout(() => (copyLinkBtn.textContent = 'Copy link'), 1500);
-});
+copyLinkBtn.addEventListener('click', () => copyToClipboard(copyLinkBtn, gameUrl().toString()));
 
 const initialSeed = normalizeSeed(params.get('seed') ?? '');
 if (initialSeed) startGame('practice', initialSeed);

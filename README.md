@@ -27,6 +27,8 @@ After 10 wrong guesses a hint is revealed: the examine text for gear and monster
 
 **Daily** mode has one item per day for everyone. **Practice** mode picks a random item every game.
 
+After solving a daily game, **Share results** copies a spoiler-free summary to your clipboard: the number of guesses, how quickly you got 50% and 75% of the fields right, and a coloured square per field for each guess.
+
 ## Development
 
 ```bash
