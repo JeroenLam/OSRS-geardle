@@ -152,8 +152,11 @@ function renderBanner(g: Game, goal: Item) {
         : `The ${g.noun} was ${goal.displayName}.`;
     if (won && mode === 'daily') text.textContent += ' Come back tomorrow for a new one.';
     banner.className = `banner ${won ? 'won' : 'lost'}`;
-    banner.replaceChildren(img, text);
-    if (won && mode === 'daily') banner.append(shareButton(g, goal));
+    const body = document.createElement('div');
+    body.className = 'banner-body';
+    body.append(text);
+    if (won && mode === 'daily') body.append(shareButton(g, goal));
+    banner.replaceChildren(img, body);
     banner.hidden = false;
 }
 
